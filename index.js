@@ -18,12 +18,12 @@ const GUILD_ID = process.env.DISCORD_GUILD_ID;
 const DATABASE_URL = process.env.DATABASE_URL;
 
 const OPEN_LOCK_MS = 1 * 60 * 1000; // open後の制限時間（1分）
-const BONUS_MULTIPLIER = { 4: 3, 3: 4, 2: 6, 1: 10 }; // 曲名の文字数 -> 得点倍率
-const FORCE_END_PENALTY = 10; // 強制終了のペナルティ（出題者の得点から引くポイント。0未満にはならない）
+const BONUS_MULTIPLIER = { 4: 2, 3: 5, 2: 10, 1: 50 }; // 曲名の文字数 -> 得点倍率
+const FORCE_END_PENALTY = 20; // 強制終了のペナルティ（出題者の得点から引くポイント。0未満にはならない）
 const MAX_QUEUE_PER_CHANNEL = 50; // 1チャンネルあたりの、順番待ちの最大数
 const QUEUE_INTERVAL_MS = 10 * 1000; // 前のクイズが終わってから、順番待ちの次の問題が始まるまでの間隔（10秒）
 
-console.log("songGuessNK v1.2.4");
+console.log("songGuessNK v1.3.0");
 
 if (!TOKEN || !CLIENT_ID || !DATABASE_URL) {
   throw new Error(
@@ -393,11 +393,19 @@ class Game {
 
   /** 出題者の得点 = 開いた文字数（種類） + 不正解数 */
   hostPoints() {
-    return this.openedCount() + this.wrongCount;
+    if (this.multiplier() > 1) {
+      return Math.floor((this.openedCount() + this.wrongCount) / this.multiplier());
+    } else {
+      return (this.openedCount() + this.wrongCount
+    }
   }
 
   hostPointsDetail() {
-    return `開いた文字${this.openedCount()}種類 + 不正解${this.wrongCount}回`;
+    if (this.multiplier() > 1) {
+      return `(開いた文字${this.openedCount()}種類 + 不正解${this.wrongCount}回) ÷ 文字数ボーナス${this.multiplier() ?? 1}`;
+    } else {
+      return `開いた文字${this.openedCount()}種類 + 不正解${this.wrongCount}回`;
+    }
   }
 }
 
@@ -419,7 +427,9 @@ async function replyTemp(message, text, ms = 8000) {
 /** 問題の埋め込みを作る */
 function buildQuizEmbed(game, fromQueue = false) {
   const bonus =
-    game.multiplier() > 1 ? ` × ボーナス **${game.multiplier()}倍**` : "";
+    game.multiplier() > 1 ? ` × 文字数ボーナス **${game.multiplier()}**` : "";
+  const em =
+    game.multiplier() > 1 ? `**(開いた文字種の数 + 不正解数) ÷ 文字数ボーナス ${game.multiplier()}**(切り捨て)` : "**開いた文字種の数 + 不正解数**";
   const embed = new EmbedBuilder()
       .setColor("#673bb7")
       .setDescription(
@@ -427,7 +437,7 @@ function buildQuizEmbed(game, fromQueue = false) {
           "`sg_答え` で回答 / `sg!open n` で n番の文字をオープン\n" +
           `・正解時の得点 = 開いていない文字種の数（現在 **${game.hiddenCount()}** 種類）${bonus}\n` +
           "・openした人は、他の人がopenするか1分経過するまで回答・openできません\n\n" +
-          "・正解が出ると出題者にも開いた文字種の数+不正解数の点数が、全文字が開くとその1.5倍(切り捨て)の点数が入ります\n" +
+          `・正解が出ると出題者にも${em}の点数が、正解が出ず全文字が開くとその**1.5倍**(切り捨て)の点数が入ります\n` +
           `出題者: <@${game.hostId}>`
       );
 
@@ -663,7 +673,7 @@ async function endQuiz(interaction) {
   await interaction.editReply(
     `⚠️ 出題者の ${interaction.user} がクイズを強制終了しました。\n` +
       `正解は **${game.answer}** でした。\n` +
-      `ペナルティ: 出題者の得点から **-${FORCE_END_PENALTY}pt**（0未満にはなりません）`
+      `ペナルティ: 出題者の得点から **-${FORCE_END_PENALTY}pt**`
   );
 
   scheduleNextFromQueue(ch);
@@ -836,7 +846,7 @@ async function handleQuizMessage(message) {
 
       await message.channel.send(
         `全ての文字が開きました。正解は: **${game.answer}**（正解者なし）\n` +
-          `出題ポイント: <@${game.hostId}> **+${hostPts}pt**（${game.hostPointsDetail()}）`
+          `出題ポイント: <@${game.hostId}> **+${hostPts}pt**（${game.hostPointsDetail()} × 1.5）`
       );
       scheduleNextFromQueue(message.channel);
       return;
