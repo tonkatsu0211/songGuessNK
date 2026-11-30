@@ -396,7 +396,7 @@ class Game {
     if (this.multiplier() > 1) {
       return Math.floor((this.openedCount() + this.wrongCount) / this.multiplier());
     } else {
-      return this.openedCount() + this.wrongCount();
+      return this.openedCount() + this.wrongCount;
     }
   }
 
