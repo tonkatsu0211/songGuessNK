@@ -20,7 +20,7 @@ const DATABASE_URL = process.env.DATABASE_URL;
 const OPEN_LOCK_MS = 1 * 60 * 1000; // open後の制限時間（1分）
 const BONUS_MULTIPLIER = { 4: 3, 3: 4, 2: 6, 1: 10 }; // 曲名の文字数 -> 得点倍率
 const FORCE_END_PENALTY = 10; // 強制終了のペナルティ（出題者の得点から引くポイント。0未満にはならない）
-const MAX_QUEUE_PER_CHANNEL = 5; // 1チャンネルあたりの、順番待ちの最大数
+const MAX_QUEUE_PER_CHANNEL = 50; // 1チャンネルあたりの、順番待ちの最大数
 const QUEUE_INTERVAL_MS = 10 * 1000; // 前のクイズが終わってから、順番待ちの次の問題が始まるまでの間隔（10秒）
 
 console.log("songGuessNK v1.2.4");
