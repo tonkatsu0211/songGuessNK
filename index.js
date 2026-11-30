@@ -394,7 +394,7 @@ class Game {
   /** 出題者の得点 = 開いた文字数（種類） + 不正解数 */
   hostPoints() {
     if (this.multiplier() > 1) {
-      return Math.floor((this.openedCount() + this.wrongCount) / this.multiplier());
+      return Math.round((this.openedCount() + this.wrongCount) / this.multiplier());
     } else {
       return this.openedCount() + this.wrongCount;
     }
@@ -429,7 +429,7 @@ function buildQuizEmbed(game, fromQueue = false) {
   const bonus =
     game.multiplier() > 1 ? ` × 文字数ボーナス **${game.multiplier()}**` : "";
   const em =
-    game.multiplier() > 1 ? `**(開いた文字種の数 + 不正解数) ÷ 文字数ボーナス ${game.multiplier()}**(切り捨て)` : "**開いた文字種の数 + 不正解数**";
+    game.multiplier() > 1 ? `**(開いた文字種の数 + 不正解数) ÷ 文字数ボーナス ${game.multiplier()}**(四捨五入)` : "**開いた文字種の数 + 不正解数**";
   const embed = new EmbedBuilder()
       .setColor("#673bb7")
       .setDescription(
