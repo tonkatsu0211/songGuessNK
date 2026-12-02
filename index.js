@@ -23,7 +23,7 @@ const FORCE_END_PENALTY = 20; // 強制終了のペナルティ（出題者の�
 const MAX_QUEUE_PER_CHANNEL = 50; // 1チャンネルあたりの、順番待ちの最大数
 const QUEUE_INTERVAL_MS = 10 * 1000; // 前のクイズが終わってから、順番待ちの次の問題が始まるまでの間隔（10秒）
 
-console.log("songGuessNK v1.3.0");
+console.log("songGuessNK v1.3.1");
 
 if (!TOKEN || !CLIENT_ID || !DATABASE_URL) {
   throw new Error(
@@ -890,7 +890,7 @@ async function handleQuizMessage(message) {
     if (games.get(message.channel.id) === game) {
       await saveGame(message.channel.id, game);
     }
-    await message.react("<:uyuyu:1565513010422751302>").catch(() => {});
+    await message.react("<:pigeon_af_g:1577540222885822544>").catch(() => {});
   }
 }
 
